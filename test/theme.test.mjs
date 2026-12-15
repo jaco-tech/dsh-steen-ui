@@ -60,6 +60,8 @@ test("meta stylesheet carries Barlow @font-face and steen display heading rules"
   assert.match(sheets, /dsw-icon-paper-plane-outline-regular/);
   assert.match(sheets, /dsw-icon-user-outline-regular/);
   assert.match(sheets, /\[role="menuitem"\]:has\(\[data-icon="dsw-icon-paper-plane-outline-regular"\]\)/);
+  assert.match(sheets, /_titleGroup.*display:\s*none/);
+  assert.match(sheets, /\.steen-hero-mark\s*\{[^}]*width:\s*100%/);
   assert.match(sheets, /--dsw-font-family-brand/);
   assert.match(sheets, /\.steen-brand-powered\s*\{[^}]*white-space:\s*nowrap/);
   assert.match(sheets, /\.steen-brand-title\s*\{[^}]*font-size:/);
@@ -78,7 +80,11 @@ test("brand components render Steen name and powered-by caption", () => {
   const markComp = regs.find((r) => r.name === "sidebar.brand.mark").c;
   assert.match(JSON.stringify(markComp({ size: 20 })), /steen-logo-secondary/);
   const heroComp = regs.find((r) => r.name === "conversation.hero.brand.mark").c;
-  assert.match(JSON.stringify(heroComp({})), /steen-hero-mark/);
+  const heroHtml = JSON.stringify(heroComp({}));
+  assert.match(heroHtml, /steen-hero-mark/);
+  assert.match(heroHtml, /assistant-logo-light\.svg/);
+  const heroDark = JSON.stringify(heroComp({ useTheme: (sel) => sel({ active: { colorScheme: "dark" } }) }));
+  assert.match(heroDark, /assistant-logo-dark\.svg/);
 });
 
 test("dark panel token stays dark so pale text remains legible", () => {
