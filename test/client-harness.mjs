@@ -5,6 +5,7 @@ import vm from "node:vm";
 export function loadClient(options = {}) {
   const src = readFileSync(fileURLToPath(new URL("../lib/client.js", import.meta.url)), "utf8");
   let factory;
+  let meta;
   const react = options.react ?? {
     createElement: (type, props, ...children) => ({ type, props, children }),
     useRef: (v) => ({ current: v }),
@@ -18,7 +19,7 @@ export function loadClient(options = {}) {
   };
   require.asset = (ref) => "/" + ref;
   const sandbox = {
-    window: { __ModuleLoader__: { load(reg) { factory = reg.factory; } } },
+    window: { __ModuleLoader__: { load(reg) { factory = reg.factory; meta = reg.meta; } } },
     document: options.document,
     matchMedia: options.matchMedia,
     requestAnimationFrame: options.requestAnimationFrame ?? ((fn) => 1),
@@ -27,5 +28,5 @@ export function loadClient(options = {}) {
   };
   vm.runInNewContext(src, sandbox);
   const mod = factory(require);
-  return { module: mod, registration: { id: "@jaco-tech/dsh-steen-ui" } };
+  return { module: mod, meta, registration: { id: "@jaco-tech/dsh-steen-ui" } };
 }

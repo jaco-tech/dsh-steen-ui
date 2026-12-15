@@ -5,48 +5,50 @@ import { STEEN_TOKEN_OVERRIDES } from "../lib/theme-tokens.js";
 
 function makeCtx() {
   const themes = [];
+  const overrides = [];
   const regs = [];
   const ctx = {
     slots: {
       register(def, c) { regs.push({ ...def, c }); return () => {}; },
       inject(_name, fn) { const out = fn(); if (out && typeof out.next === "function") { const r = []; for (let s = out.next(); !s.done; s = out.next()) r.push(s.value); return () => r.forEach((d) => d()); } return out; },
     },
-    theme: { register(def) { themes.push(def); return () => {}; } },
+    theme: {
+      register(def) { themes.push(def); return () => {}; },
+      overrideTokens(source, tokens) { overrides.push({ source, tokens }); return () => {}; },
+    },
   };
-  return { ctx, themes, regs };
+  return { ctx, themes, regs, overrides };
 }
 
-test("theme registers Steen alias-token overrides with both light and dark values", () => {
+test("theme stacks Steen alias-token overrides with both light and dark values", () => {
   const { module } = loadClient();
-  const { ctx, themes } = makeCtx();
+  const { ctx, overrides } = makeCtx();
   module.apply(ctx);
-  const def = themes.find((t) => t.id === "steen");
-  assert.ok(def);
-  assert.equal(def.colorScheme, "light");
-  assert.ok(def.tokens["--dsw-alias-brand-primary"], "brand-primary override present");
-  for (const [token, pair] of Object.entries(def.tokens)) {
+  const layer = overrides.find((o) => o.source === "@jaco-tech/dsh-steen-ui");
+  assert.ok(layer, "overrideTokens called");
+  for (const [token, pair] of Object.entries(layer.tokens)) {
     assert.equal(typeof pair.light, "string", token + " light");
     assert.equal(typeof pair.dark, "string", token + " dark");
   }
-  assert.equal(def.tokens["--dsw-alias-brand-primary"].light, "#1DAAE2");
-  assert.equal(def.tokens["--dsw-alias-brand-text"].light, "#036082");
-  assert.equal(def.tokens["--dsw-alias-label-primary"].light, "#036082");
-  assert.equal(def.tokens["--dsw-alias-label-primary"].dark, "#AAE0F5");
+  assert.equal(layer.tokens["--dsw-alias-brand-primary"].light, "#1DAAE2");
+  assert.equal(layer.tokens["--dsw-alias-brand-text"].light, "#036082");
+  assert.equal(layer.tokens["--dsw-alias-label-primary"].light, "#036082");
+  assert.equal(layer.tokens["--dsw-alias-label-primary"].dark, "#AAE0F5");
 });
 
 test("client copy of token overrides equals lib/theme-tokens.js", () => {
   const { module } = loadClient();
-  const { ctx, themes } = makeCtx();
+  const { ctx, overrides } = makeCtx();
   module.apply(ctx);
-  const def = themes.find((t) => t.id === "steen");
-  assert.deepEqual(JSON.parse(JSON.stringify(def.tokens)), STEEN_TOKEN_OVERRIDES);
+  const layer = overrides.find((o) => o.source === "@jaco-tech/dsh-steen-ui");
+  assert.deepEqual(JSON.parse(JSON.stringify(layer.tokens)), STEEN_TOKEN_OVERRIDES);
 });
 
 test("meta stylesheet carries Barlow @font-face and steen display heading rules", () => {
-  const { module } = loadClient();
-  const meta = module.meta ? module.meta() : undefined;
+  const { meta: metaFn } = loadClient();
+  const meta = metaFn ? metaFn() : undefined;
   assert.ok(meta && meta.stylesheets, "client exports meta() with stylesheets");
-  const sheets = Object.values(meta.stylesheets).map((s) => (typeof s.text === "function" ? s.text({}) : s.text)).join("\n");
+  const sheets = Object.values(meta.stylesheets).map((s) => (typeof s.text === "function" ? s.text({ asset: (r) => "/" + r }) : s.text)).join("\n");
   assert.match(sheets, /@font-face/);
   assert.match(sheets, /font-family:\s*"?Barlow"?/);
   assert.match(sheets, /font-weight:\s*700/);

@@ -5,6 +5,7 @@ import { loadClient } from "./client-harness.mjs";
 function makeCtx() {
   const regs = [];
   const themes = [];
+  const overrides = [];
   const slots = {
     register(def, component) {
       const entry = { ...def, component };
@@ -21,13 +22,19 @@ function makeCtx() {
       return out;
     },
   };
-  const ctx = { slots, theme: { register(def) { themes.push(def); return () => {}; } } };
-  return { ctx, regs, themes };
+  const ctx = {
+    slots,
+    theme: {
+      register(def) { themes.push(def); return () => {}; },
+      overrideTokens(source, tokens) { overrides.push({ source, tokens }); return () => {}; },
+    },
+  };
+  return { ctx, regs, themes, overrides };
 }
 
 test("apply occupies the four brand/hero slots and registers a theme", () => {
   const { module } = loadClient();
-  const { ctx, regs, themes } = makeCtx();
+  const { ctx, regs, overrides } = makeCtx();
   module.apply(ctx);
   const names = regs.map((r) => r.name);
   assert.ok(names.includes("sidebar.brand.mark"));
@@ -36,8 +43,8 @@ test("apply occupies the four brand/hero slots and registers a theme", () => {
   const frame = regs.find((r) => r.name === "conversation.hero.frame");
   assert.ok(frame, "hero frame registered");
   assert.equal(frame.id, "steen-pow");
-  assert.equal(themes.length, 1);
-  assert.equal(themes[0].id, "steen");
+  assert.equal(overrides.length, 1);
+  assert.equal(overrides[0].source, "@jaco-tech/dsh-steen-ui");
 });
 
 test("sidebar brand registrations install only inside the sidebar declarations", () => {
@@ -48,7 +55,7 @@ test("sidebar brand registrations install only inside the sidebar declarations",
       register(def) { regs.push(def); return () => {}; },
       inject(name, fn) { injections++; return fn(); },
     },
-    theme: { register() { return () => {}; } },
+    theme: { register() { return () => {}; }, overrideTokens() { return () => {}; } },
   };
   const { module } = loadClient();
   module.apply(ctx);
