@@ -8,23 +8,28 @@ import { fileURLToPath } from "node:url";
 export const COLS = 96;
 export const ROWS = 36;
 export const FRAME_RATE = 24;
-export const PUNCH_MS = 950;
+const POW_XML = readFileSync(new URL("../assets-src/pow_punch.xml", import.meta.url), "utf8");
+const punchMatch = POW_XML.match(/srm-glove\s+([0-9.]+)s/);
+export const PUNCH_MS = punchMatch ? Math.round(Number(punchMatch[1]) * 1000) : 950;
 export const DURATION_MS = 2200;
 export const FRAME_COUNT = Math.round((DURATION_MS / 1000) * FRAME_RATE);
 
 const RAMP = " .:-=+*#%@";
 const EASE_OVERSHOOT = (t) => {
-  // cubic-bezier(0.22, 0.9, 0.3, 1.06) approximation
-  const u = 1 - t;
-  return 1 - (3 * u * u * t * 0.1 + 3 * u * t * t * 1.06 + t * t * t);
+  // ease-out-back, matching cubic-bezier(0.22, 0.9, 0.3, 1.06): starts at 0, overshoots, ends at 1
+  const c1 = 1.06;
+  const c3 = c1 + 1;
+  const u = t - 1;
+  return 1 + c3 * u * u * u + c1 * u * u;
 };
 const EASE_OUT = (t) => 1 - Math.pow(1 - t, 3);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-function drawLetter(grid, ch, x, y, level) {
+const LEVEL = { "-": 0.2, "+": 0.45, "*": 0.7, "#": 0.9, "@": 1, x: 0.6, o: 0.6 };
+
+function drawLetter(grid, level, x, y) {
   if (y < 0 || y >= ROWS || x < 0 || x >= COLS) return;
   grid[y][x] = Math.max(grid[y][x], level);
-  grid[y][x] = ch;
 }
 
 const POW_GLYPHS = {
@@ -43,7 +48,7 @@ function stampPOW(grid, ox, oy, scale, level) {
         if (glyph[r][c] !== "#") continue;
         for (let dy = 0; dy < scale; dy++)
           for (let dx = 0; dx < scale; dx++)
-            drawLetter(grid, level > 0.75 ? "#" : level > 0.45 ? "*" : "+", cx + c * scale + dx, oy + r * scale + dy, level);
+            drawLetter(grid, level * (level > 0.75 ? 1 : level > 0.45 ? 0.75 : 0.5), cx + c * scale + dx, oy + r * scale + dy);
       }
     }
     cx += 6 * scale;
@@ -62,8 +67,8 @@ function stampGlove(grid, cx, cy, scale, level) {
       // cuff at the left edge, later a bent wrist
       if (nx < -0.72 && Math.abs(ny) > 0.55) continue;
       if (nx < -0.55 && ny > 0.1 && ny < 0.45) continue;
-      const ch = d > 0.82 ? "+" : d > 0.5 ? "#" : "@";
-      drawLetter(grid, ch, x, y, level);
+      const ch = d > 0.82 ? 0.45 : d > 0.5 ? 0.9 : 1;
+      drawLetter(grid, ch * level, x, y);
     }
   }
 }
@@ -74,7 +79,7 @@ function stampRing(grid, cx, cy, radius, thickness, level, chars = "+*") {
       const dx = (x - cx) / 2.1;
       const dy = y - cy;
       const r = Math.sqrt(dx * dx + dy * dy);
-      if (Math.abs(r - radius) <= thickness) drawLetter(grid, r > radius ? chars[0] : chars[1], x, y, level);
+      if (Math.abs(r - radius) <= thickness) drawLetter(grid, (r > radius ? 0.7 : 0.9) * level, x, y);
     }
   }
 }
@@ -96,7 +101,7 @@ export function buildFrames() {
         for (let k = 0; k < n; k++) {
           const y = Math.round(ROWS * 0.28 + k * 2.2 + (k % 2));
           const len = Math.round((1 - t / 0.45) * (18 + k * 2));
-          for (let x = 2; x < 2 + len; x++) drawLetter(grid, "-", x, y, 0);
+          for (let x = 2; x < 2 + len; x++) drawLetter(grid, 0.2, x, y);
         }
       }
       // glove arrives from the left and overshoots in the middle
@@ -114,8 +119,8 @@ export function buildFrames() {
           const dist = radius + 4 + EASE_OUT(bt) * 8;
           const sx = Math.round(cx + Math.cos(angle) * dist * 2.1);
           const sy = Math.round(cy + Math.sin(angle) * dist);
-          drawLetter(grid, s % 2 ? "x" : "o", sx, sy, 1);
-          drawLetter(grid, s % 2 ? "x" : "o", sx + 1, sy, 1);
+          drawLetter(grid, 0.6, sx, sy);
+          drawLetter(grid, 0.6, sx + 1, sy);
         }
         if (bt > 0.12) {
           const pscale = bt > 0.6 ? 2 : 1;
@@ -125,7 +130,7 @@ export function buildFrames() {
         }
       }
     }
-    const rows = grid.map((row) => row.map((v) => (typeof v === "string" ? v : RAMP[Math.round(clamp(v * fade, 0, 1) * (RAMP.length - 1))])).join(""));
+    const rows = grid.map((row) => row.map((v) => RAMP[Math.round(clamp(v * fade, 0, 1) * (RAMP.length - 1))]).join(""));
     frames.push(rows);
   }
   return { cols: COLS, rows: ROWS, frameCount: FRAME_COUNT, frameRate: FRAME_RATE, durationMs: DURATION_MS, frames };

@@ -32,17 +32,23 @@ case "${1:-start}" in
     if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
       echo "already running: pid $(cat "$PIDFILE") http://127.0.0.1:$PORT"; exit 0
     fi
+    if command -v ss >/dev/null 2>&1 && ss -ltn 2>/dev/null | grep -q ":$PORT "; then
+      echo "port $PORT is in use by another process; refusing to start" >&2; exit 1
+    fi
     log="$HOME_DIR/dsh.log"
     ( cd "$REPO" && DSH_HOME="$HOME_DIR/home" setsid "$DSH" web --no-open --host 127.0.0.1 --port "$PORT" >"$log" 2>&1 & echo $! > "$PIDFILE" )
-    sleep 4
+    # setsid forks into a new session; record the actual listener pid once it binds.
+    for _ in $(seq 1 20); do
+      listener="$(ss -ltnp 2>/dev/null | grep ":$PORT " | grep -o 'pid=[0-9]*' | cut -d= -f2 | head -1 || true)"
+      [ -n "${listener:-}" ] && { echo "$listener" > "$PIDFILE"; break; }
+      sleep 0.5
+    done
     echo "started: pid $(cat "$PIDFILE") http://127.0.0.1:$PORT (log $log)"
     ;;
   stop)
     if [ -f "$PIDFILE" ]; then
       pid="$(cat "$PIDFILE")"
-      if kill -0 "$pid" 2>/dev/null; then kill -- -"$pid" 2>/dev/null || kill "$pid" 2>/dev/null || true; fi
-      listener="$(ss -ltnp 2>/dev/null | grep ":$PORT " | grep -o 'pid=[0-9]*' | cut -d= -f2 | head -1 || true)"
-      if [ -n "$listener" ]; then kill "$listener" 2>/dev/null || true; sleep 1; kill -9 "$listener" 2>/dev/null || true; fi
+      if kill -0 "$pid" 2>/dev/null; then kill -- -"$pid" 2>/dev/null || kill "$pid" 2>/dev/null || true; sleep 1; kill -9 -- -"$pid" 2>/dev/null || true; fi
       rm -f "$PIDFILE"
       echo "stopped $pid"
     else

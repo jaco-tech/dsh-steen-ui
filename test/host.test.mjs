@@ -19,3 +19,16 @@ test("package declares the web client half and files", async () => {
   for (const f of ["lib/index.js", "lib/client.js", "lib/frames.js", "lib/assets"])
     assert.ok(pkg.files.includes(f), f);
 });
+
+test("release workflow stages publishes with npm stage publish", async () => {
+  const { readFileSync } = await import("node:fs");
+  const yml = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+  assert.match(yml, /npm stage publish --access public --provenance --ignore-scripts/);
+});
+
+test("dev-local stop never kills an unrelated port listener", async () => {
+  const { readFileSync } = await import("node:fs");
+  const sh = readFileSync(new URL("../scripts/dev-local.sh", import.meta.url), "utf8");
+  assert.doesNotMatch(sh, /grep -o 'pid=\[0-9\]\*'.*cut -d= -f2/, "no port-listener kill");
+  assert.match(sh, /address already in use|port .* in use|is in use/, "start refuses an occupied port");
+});
