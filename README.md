@@ -6,8 +6,8 @@ that gives the DSH web UI Steen Elektriciteit's identity, without a fork.
 **Status: v0.** Built for DSH **0.3.0-rc.2** (cordis ~4.2.0):
 
 - Sidebar brand row: Steen wordmark, **"Assistant"** and a small "powered by DeepSeek" caption stacked under it like the logo tagline.
-- Blank-home welcome: Steen hero mark; a click on empty home space plays a subtle glow + sparkle
-  around the Steen logo (reduced-motion disables it).
+- Blank-home welcome: the full-width Steen Assistant badge logo (the "Into the Unknown" headline is
+  hidden); a click on empty home space plays a subtle glow + sparkle around the logo (reduced-motion disables it).
 - Subtle house styling: helderblauw `#1DAAE2` / donkerblauw `#036082` alias-token overrides
   (stacked with `ctx.theme.overrideTokens`, both light and dark values), Barlow only for
   display headings; body font untouched. The DeepSeek-account **Feedback** and **Sign in** rows in
