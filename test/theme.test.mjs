@@ -32,6 +32,7 @@ test("theme stacks Steen alias-token overrides with both light and dark values",
   }
   assert.equal(layer.tokens["--dsw-alias-brand-primary"].light, "#1DAAE2");
   assert.equal(layer.tokens["--dsw-alias-brand-text"].light, "#036082");
+  assert.equal(layer.tokens["--dsw-alias-button-info-fill"].light, "#1DAAE2");
   assert.equal(layer.tokens["--dsw-alias-label-primary"].light, "#036082");
   assert.equal(layer.tokens["--dsw-alias-label-primary"].dark, "#AAE0F5");
 });
@@ -64,27 +65,28 @@ test("meta stylesheet carries Barlow @font-face and steen display heading rules"
   assert.match(sheets, /\.steen-hero-mark\s*\{[^}]*width:\s*100%/);
   assert.match(sheets, /--dsw-font-family-brand/);
   assert.match(sheets, /\.steen-brand-powered\s*\{[^}]*white-space:\s*nowrap/);
-  assert.match(sheets, /\.steen-brand-title\s*\{[^}]*font-size:/);
+  assert.match(sheets, /\.steen-logo-mark\s*\{[^}]*height:\s*28px/);
 });
 
-test("brand components render Steen name and powered-by caption", () => {
+test("brand components render the sidebar assistant logo and the plain hero logo", () => {
   const { module } = loadClient();
   const { ctx, regs } = makeCtx();
   module.apply(ctx);
   const nameComp = regs.find((r) => r.name === "sidebar.brand.name").c;
   const tree = nameComp();
   const text = JSON.stringify(tree);
-  assert.match(text, /"children":\["Assistant"\]/);
-  assert.doesNotMatch(text, /Steen Assistant|Steen Assistent/);
+  assert.doesNotMatch(text, /"children":\["Assistant"\]/);
   assert.match(text, /powered by DeepSeek/);
   const markComp = regs.find((r) => r.name === "sidebar.brand.mark").c;
-  assert.match(JSON.stringify(markComp({ size: 20 })), /steen-logo-secondary/);
+  assert.match(JSON.stringify(markComp({ size: 20 })), /assistant-logo-light\.svg/);
+  const markDark = JSON.stringify(markComp({ useTheme: (sel) => sel({ active: { colorScheme: "dark" } }) }));
+  assert.match(markDark, /assistant-logo-dark\.svg/);
   const heroComp = regs.find((r) => r.name === "conversation.hero.brand.mark").c;
   const heroHtml = JSON.stringify(heroComp({}));
   assert.match(heroHtml, /steen-hero-mark/);
-  assert.match(heroHtml, /assistant-logo-light\.svg/);
+  assert.match(heroHtml, /steen-logo-secondary\.svg/);
   const heroDark = JSON.stringify(heroComp({ useTheme: (sel) => sel({ active: { colorScheme: "dark" } }) }));
-  assert.match(heroDark, /assistant-logo-dark\.svg/);
+  assert.match(heroDark, /steen-logo-secondary-white\.svg/);
 });
 
 test("dark panel token stays dark so pale text remains legible", () => {
