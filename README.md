@@ -5,7 +5,7 @@ that gives the DSH web UI Steen Elektriciteit's identity, without a fork.
 
 **Status: v0.** Built for DSH **0.3.0-rc.2** (cordis ~4.2.0):
 
-- Sidebar brand row: Steen mark + **"Steen Assistent"** with a small "powered by DeepSeek" caption.
+- Sidebar brand row: Steen wordmark + **"Assistant"** with a small "powered by DeepSeek" caption.
 - Blank-home welcome: Steen hero mark; a click on empty home space plays one very faint
   ASCII-art POW boxing-glove punch (glove, burst, shards, speed lines; reduced-motion disables it).
 - Subtle house styling: helderblauw `#1DAAE2` / donkerblauw `#036082` alias-token overrides
