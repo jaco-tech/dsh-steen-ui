@@ -29,6 +29,7 @@ test("release workflow stages publishes with npm stage publish", async () => {
 test("dev-local stop never kills an unrelated port listener", async () => {
   const { readFileSync } = await import("node:fs");
   const sh = readFileSync(new URL("../scripts/dev-local.sh", import.meta.url), "utf8");
-  assert.doesNotMatch(sh, /grep -o 'pid=\[0-9\]\*'.*cut -d= -f2/, "no port-listener kill");
-  assert.match(sh, /address already in use|port .* in use|is in use/, "start refuses an occupied port");
+  const stop = sh.slice(sh.indexOf("  stop)"), sh.indexOf("  status)"));
+  assert.doesNotMatch(stop, /\bss\b|grep .*pid=|kill "\$listener"/, "stop only acts on its recorded pid");
+  assert.match(sh, /is in use/, "start refuses an occupied port");
 });
