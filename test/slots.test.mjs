@@ -42,7 +42,7 @@ test("apply occupies the four brand/hero slots and registers a theme", () => {
   assert.ok(names.includes("conversation.hero.brand.mark"));
   const frame = regs.find((r) => r.name === "conversation.hero.frame");
   assert.ok(frame, "hero frame registered");
-  assert.equal(frame.id, "steen-pow");
+  assert.equal(frame.id, "steen-sparkle");
   assert.equal(overrides.length, 1);
   assert.equal(overrides[0].source, "@jaco-tech/dsh-steen-ui");
 });

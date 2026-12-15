@@ -20,9 +20,9 @@
   "files": [
     "lib/index.js",
     "lib/client.js",
-    "lib/frames.js",
-    "lib/theme-tokens.js",
+    "lib/sparkle-renderer.js",
     "lib/click.js",
+    "lib/theme-tokens.js",
     "lib/assets"
   ],
   "license": "MIT",

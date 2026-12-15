@@ -16,7 +16,7 @@ test("package declares the web client half and files", async () => {
   assert.equal(pkg.dsh.client.platform, "web");
   assert.equal(pkg.exports["./client"], "./lib/client.js");
   assert.equal(pkg.exports["./assets/*"], "./lib/assets/*");
-  for (const f of ["lib/index.js", "lib/client.js", "lib/frames.js", "lib/assets"])
+  for (const f of ["lib/index.js", "lib/client.js", "lib/sparkle-renderer.js", "lib/assets"])
     assert.ok(pkg.files.includes(f), f);
 });
 
