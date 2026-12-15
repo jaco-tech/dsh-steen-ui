@@ -35,6 +35,9 @@ test("theme stacks Steen alias-token overrides with both light and dark values",
   assert.equal(layer.tokens["--dsw-alias-button-info-fill"].light, "#1DAAE2");
   assert.equal(layer.tokens["--dsw-alias-label-primary"].light, "#036082");
   assert.equal(layer.tokens["--dsw-alias-label-primary"].dark, "#AAE0F5");
+  assert.ok(layer.tokens["--dsw-alias-button-primary-hover"], "button hover override present");
+  assert.equal(layer.tokens["--dsw-alias-button-primary-hover"].light, "#158EC0");
+  assert.equal(layer.tokens["--dsw-alias-button-primary-hover"].dark, "#4FC0EC");
 });
 
 test("client copy of token overrides equals lib/theme-tokens.js", () => {
@@ -57,15 +60,20 @@ test("meta stylesheet carries Barlow @font-face and steen display heading rules"
   assert.match(sheets, /Barlow-(Bold|ExtraBold)\.(woff2|ttf)/);
   assert.match(sheets, /_brandIdentity.*flex-direction:\s*column/);
   assert.match(sheets, /\.steen-hero-mark\.steen-glow/);
+  assert.match(sheets, /rgba\(29,170,226,\.35\)/);
+  assert.match(sheets, /_brandIdentity.*height:\s*60px/);
   assert.match(sheets, /@keyframes steen-glow/);
   assert.match(sheets, /dsw-icon-paper-plane-outline-regular/);
   assert.match(sheets, /dsw-icon-user-outline-regular/);
   assert.match(sheets, /\[role="menuitem"\]:has\(\[data-icon="dsw-icon-paper-plane-outline-regular"\]\)/);
   assert.match(sheets, /_titleGroup.*display:\s*none/);
-  assert.match(sheets, /\.steen-hero-mark\s*\{[^}]*width:\s*100%/);
+  assert.match(sheets, /\.steen-hero-mark\s*\{[^}]*width:\s*min\(100%, 360px\)/);
+  assert.match(sheets, /_headline\"?\]:has\(\.steen-hero-mark\)\s*\{[^}]*justify-content:\s*center/);
+  assert.match(sheets, /_headline\"?\]:has\(\.steen-hero-mark\)\s*\{[^}]*overflow:\s*visible/);
   assert.match(sheets, /--dsw-font-family-brand/);
-  assert.match(sheets, /\.steen-brand-powered\s*\{[^}]*white-space:\s*nowrap/);
-  assert.match(sheets, /\.steen-logo-mark\s*\{[^}]*height:\s*28px/);
+  assert.match(sheets, /\.steen-logo-mark\s*\{[^}]*height:\s*48px/);
+  assert.match(sheets, /_railMark[^}]*\.steen-logo-rail/);
+  assert.match(sheets, /\.steen-logo-rail\s*\{[^}]*display:\s*none/);
 });
 
 test("brand components render the sidebar assistant logo and the plain hero logo", () => {
@@ -76,17 +84,20 @@ test("brand components render the sidebar assistant logo and the plain hero logo
   const tree = nameComp();
   const text = JSON.stringify(tree);
   assert.doesNotMatch(text, /"children":\["Assistant"\]/);
-  assert.match(text, /powered by DeepSeek/);
+  assert.doesNotMatch(text, /powered by DeepSeek/);
   const markComp = regs.find((r) => r.name === "sidebar.brand.mark").c;
-  assert.match(JSON.stringify(markComp({ size: 20 })), /assistant-logo-light\.svg/);
+  const markHtml = JSON.stringify(markComp({ size: 20 }));
+  assert.match(markHtml, /assistant-logo-light\.svg/);
+  assert.match(markHtml, /steen-icon-circles-light\.svg/);
   const markDark = JSON.stringify(markComp({ useTheme: (sel) => sel({ active: { colorScheme: "dark" } }) }));
   assert.match(markDark, /assistant-logo-dark\.svg/);
+  assert.match(markDark, /steen-icon-circles-dark\.svg/);
   const heroComp = regs.find((r) => r.name === "conversation.hero.brand.mark").c;
   const heroHtml = JSON.stringify(heroComp({}));
   assert.match(heroHtml, /steen-hero-mark/);
-  assert.match(heroHtml, /steen-logo-secondary\.svg/);
+  assert.match(heroHtml, /assistant-logo-light\.svg/);
   const heroDark = JSON.stringify(heroComp({ useTheme: (sel) => sel({ active: { colorScheme: "dark" } }) }));
-  assert.match(heroDark, /steen-logo-secondary-white\.svg/);
+  assert.match(heroDark, /assistant-logo-dark\.svg/);
 });
 
 test("dark panel token stays dark so pale text remains legible", () => {
