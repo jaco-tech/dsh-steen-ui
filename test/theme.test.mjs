@@ -35,6 +35,10 @@ test("theme stacks Steen alias-token overrides with both light and dark values",
   assert.equal(layer.tokens["--dsw-alias-button-info-fill"].light, "#1DAAE2");
   assert.equal(layer.tokens["--dsw-alias-label-primary"].light, "#036082");
   assert.equal(layer.tokens["--dsw-alias-label-primary"].dark, "#AAE0F5");
+  assert.equal(layer.tokens["--dsw-alias-label-deep-diving"].light, "#1DAAE2");
+  assert.equal(layer.tokens["--dsw-alias-label-deep-diving"].dark, "#7FD2F0");
+  assert.equal(layer.tokens["--dsw-alias-label-deep-diving-shimmer"].light, "#7FD2F0");
+  assert.equal(layer.tokens["--dsw-alias-label-deep-diving-shimmer"].dark, "#AAE0F5");
   assert.ok(layer.tokens["--dsw-alias-button-primary-hover"], "button hover override present");
   assert.equal(layer.tokens["--dsw-alias-button-primary-hover"].light, "#158EC0");
   assert.equal(layer.tokens["--dsw-alias-button-primary-hover"].dark, "#4FC0EC");
@@ -67,6 +71,11 @@ test("meta stylesheet carries Barlow @font-face and steen display heading rules"
   assert.match(sheets, /dsw-icon-user-outline-regular/);
   assert.match(sheets, /\[role="menuitem"\]:has\(\[data-icon="dsw-icon-paper-plane-outline-regular"\]\)/);
   assert.match(sheets, /_titleGroup.*display:\s*none/);
+  assert.match(sheets, /_runningWhaleAnimated/);
+  assert.match(sheets, /steen-icon-circles-light\.svg/);
+  assert.match(sheets, /_runningWhaleAnimated[^}]*background:\s*var\(--dsw-alias-brand-primary\)\s*!important/);
+  assert.match(sheets, /@keyframes steen-thinking/);
+  assert.match(sheets, /_runningWhaleStill[^}]*display:\s*none/);
   assert.match(sheets, /\.steen-hero-mark\s*\{[^}]*width:\s*min\(100%, 440px\)/);
   assert.match(sheets, /_headline\"?\]:has\(\.steen-hero-mark\)\s*\{[^}]*justify-content:\s*center/);
   assert.match(sheets, /_headline\"?\]:has\(\.steen-hero-mark\)\s*\{[^}]*overflow:\s*visible/);
