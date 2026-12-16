@@ -1,7 +1,7 @@
 {
   "name": "@jaco-tech/dsh-steen-ui",
   "description": "Steen Elektriciteit identity for the DeepSeek Harness (DSH) web UI: brand slots, subtle house theme, ASCII POW home animation.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publishConfig": {
     "access": "public"
   },
