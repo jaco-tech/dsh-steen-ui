@@ -33,8 +33,8 @@ test("theme stacks Steen alias-token overrides with both light and dark values",
   assert.equal(layer.tokens["--dsw-alias-brand-primary"].light, "#1DAAE2");
   assert.equal(layer.tokens["--dsw-alias-brand-text"].light, "#036082");
   assert.equal(layer.tokens["--dsw-alias-button-info-fill"].light, "#1DAAE2");
-  assert.equal(layer.tokens["--dsw-alias-label-primary"].light, "#036082");
-  assert.equal(layer.tokens["--dsw-alias-label-primary"].dark, "#AAE0F5");
+  assert.equal(layer.tokens["--dsw-alias-label-primary"].light, "#0F1A24");
+  assert.equal(layer.tokens["--dsw-alias-label-primary"].dark, "#E6EEF5");
   assert.equal(layer.tokens["--dsw-alias-label-deep-diving"].light, "#1DAAE2");
   assert.equal(layer.tokens["--dsw-alias-label-deep-diving"].dark, "#7FD2F0");
   assert.equal(layer.tokens["--dsw-alias-label-deep-diving-shimmer"].light, "#7FD2F0");
@@ -117,4 +117,22 @@ test("dark panel token stays dark so pale text remains legible", () => {
   const bg = layer.tokens["--dsw-alias-bg-layer-1"].dark;
   const r = parseInt(bg.slice(1, 3), 16), g = parseInt(bg.slice(3, 5), 16), b = parseInt(bg.slice(5, 7), 16);
   assert.ok(r + g + b < 200, "dark bg-layer-1 is a dark colour, got " + bg);
+});
+
+test("conversation text stays high contrast in light and dark mode", () => {
+  function lum(hex) {
+    const c = [1, 3, 5].map((i) => {
+      const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  const contrast = (a, b) => {
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  const lightText = STEEN_TOKEN_OVERRIDES["--dsw-alias-label-primary"].light;
+  const darkText = STEEN_TOKEN_OVERRIDES["--dsw-alias-label-primary"].dark;
+  assert.ok(contrast(lightText, "#FFFFFF") >= 14, "light body text contrast");
+  assert.ok(contrast(darkText, "#1A1B1E") >= 10, "dark body text contrast");
 });
