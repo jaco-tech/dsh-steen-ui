@@ -14,6 +14,7 @@
   "exports": {
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
+    "./notify-rules": "./lib/notify-rules.js",
     "./assets/*": "./lib/assets/*",
     "./package.json": "./package.json"
   },
@@ -23,6 +24,7 @@
     "lib/sparkle-renderer.js",
     "lib/click.js",
     "lib/theme-tokens.js",
+    "lib/notify-rules.js",
     "lib/assets"
   ],
   "license": "MIT",

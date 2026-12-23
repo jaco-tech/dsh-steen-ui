@@ -16,3 +16,12 @@ Not part of this repo's v0 PR. When the package is published:
   ```
 
 - Deploy to `dsh-jaco` only on Jaco's go.
+
+## Notifications (tab title and browser notification)
+
+Needs only the new package version, no extra patch row, flag or Host setting:
+
+- bump the `@jaco-tech/dsh-steen-ui` pin in the DSH install's `package.json` and lockfile;
+- the assistant must be served over HTTPS (browsers refuse notifications otherwise), and a
+  `Permissions-Policy` header on the proxy, if any, must not disable `notifications`;
+- each user turns it on once per browser: Settings, General, Notifications.

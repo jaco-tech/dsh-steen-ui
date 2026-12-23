@@ -11,6 +11,7 @@ export function loadClient(options = {}) {
     useRef: (v) => ({ current: v }),
     useCallback: (fn) => fn,
     useEffect: () => {},
+    useSyncExternalStore: (subscribe, getSnapshot) => getSnapshot(),
   };
   const require = (spec) => {
     if (spec === "react") return react;
